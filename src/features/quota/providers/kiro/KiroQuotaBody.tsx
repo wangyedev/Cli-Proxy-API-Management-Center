@@ -87,7 +87,9 @@ export function KiroQuotaBody({ quota, classes }: QuotaBodyProps<KiroQuotaState>
           title={soon ? t('quota_management.soonest_row_hint') : undefined}
         >
           <div className={classes.quotaRowHeader}>
-            <span className={classes.quotaModel}>{t('kiro_quota.agentic_usage')}</span>
+            <span className={classes.quotaModel}>
+              {quota.resourceType || t('kiro_quota.agentic_usage')}
+            </span>
             <div className={classes.quotaMeta}>
               <span className={classes.quotaPercent}>{usageLabel}</span>
               {resetDisplay && (

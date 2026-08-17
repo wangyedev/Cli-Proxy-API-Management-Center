@@ -475,7 +475,7 @@
     "limit_only": "Квота {{limit}}; текущее использование недоступно",
     "plan_label": "Тариф",
     "status_label": "Аккаунт",
-    "updated_label": "Обновлено",
+    "updated_label": "Последнее успешное обновление",
     "updated_unknown": "Неизвестно",
     "status_available": "Доступен",
     "status_exhausted": "Квота исчерпана",

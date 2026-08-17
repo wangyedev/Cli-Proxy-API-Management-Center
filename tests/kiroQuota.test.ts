@@ -81,6 +81,7 @@ describe('KiroQuotaBody', () => {
     expect(markup).toContain('Used 42 requests / 100 requests');
     expect(markup).toContain('Available');
     expect(markup).toContain('Kiro Pro');
+    expect(markup).toContain('AGENTIC_REQUEST');
   });
 
   test('shows an explicit unknown state without inventing usage values', () => {

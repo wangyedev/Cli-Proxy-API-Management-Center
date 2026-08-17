@@ -488,7 +488,7 @@
     "limit_only": "总额度 {{limit}}；上游未返回当前用量",
     "plan_label": "套餐",
     "status_label": "账号状态",
-    "updated_label": "更新时间",
+    "updated_label": "最近成功刷新",
     "updated_unknown": "未知",
     "status_available": "可用",
     "status_exhausted": "额度已用尽",

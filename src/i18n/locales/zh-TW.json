@@ -488,7 +488,7 @@
     "limit_only": "總額度 {{limit}}；上游未回傳目前用量",
     "plan_label": "方案",
     "status_label": "帳號狀態",
-    "updated_label": "更新時間",
+    "updated_label": "最近成功重新整理",
     "updated_unknown": "未知",
     "status_available": "可用",
     "status_exhausted": "額度已用盡",
