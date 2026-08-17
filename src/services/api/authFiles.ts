@@ -16,6 +16,7 @@ import { parseTimestampMs } from '@/utils/timestamp';
 type StatusError = { status?: number };
 type AuthFileStatusResponse = { status: string; disabled: boolean };
 type AuthFileEntry = AuthFilesResponse['files'][number];
+type AuthFileRefreshResponse = { status?: string; file?: AuthFileEntry };
 export type AuthFileFieldsPatch = {
   prefix?: string;
   proxy_url?: string;
@@ -424,6 +425,19 @@ export const authFilesApi = {
       name,
       expired: buildManualRefreshExpiredAt(),
     }),
+
+  refreshQuota: async (file: AuthFileEntry): Promise<AuthFileEntry> => {
+    const rawAuthIndex = file['auth_index'] ?? file.authIndex;
+    const authIndex = rawAuthIndex == null ? '' : String(rawAuthIndex).trim();
+    const payload = await apiClient.post<AuthFileRefreshResponse>('/auth-files/refresh', {
+      name: file.name,
+      ...(authIndex ? { auth_index: authIndex } : {}),
+    });
+    if (!payload?.file) {
+      throw new Error('Auth refresh response did not include the credential');
+    }
+    return normalizeAuthFileEntry(payload.file);
+  },
 
   uploadFiles: async (files: File[]): Promise<AuthFileBatchUploadResult> => {
     const requestedNames = files.map((file) => file.name);

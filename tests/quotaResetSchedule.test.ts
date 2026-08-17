@@ -5,6 +5,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   XAI_WEEKLY_ROW_ID,
+  KIRO_AGENTIC_ROW_ID,
   collectQuotaRowInstants,
   nextRecoveryMs,
   pickSoonestRowId,
@@ -97,6 +98,13 @@ describe('collectQuotaRowInstants', () => {
   test('collects Kimi rows', () => {
     const quota = { status: 'success', rows: [{ id: 'r1', resetAtMs: NOW + HOUR_MS }] };
     expect(collectQuotaRowInstants('kimi', quota).map((i) => i.rowId)).toEqual(['r1']);
+  });
+
+  test('collects the Kiro upstream reset time', () => {
+    const quota = { status: 'success', resetAtMs: NOW + 2 * HOUR_MS };
+    expect(collectQuotaRowInstants('kiro', quota)).toEqual([
+      { rowId: KIRO_AGENTIC_ROW_ID, atMs: NOW + 2 * HOUR_MS, kind: 'window' },
+    ]);
   });
 
   test('returns nothing unless the credential loaded successfully', () => {

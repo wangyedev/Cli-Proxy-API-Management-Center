@@ -12,6 +12,7 @@ export type AuthFileType =
   | 'aistudio'
   | 'claude'
   | 'codex'
+  | 'kiro'
   | 'antigravity'
   | 'xai'
   | 'iflow'

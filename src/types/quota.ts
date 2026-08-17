@@ -245,6 +245,33 @@ export interface CodexQuotaState {
   errorStatus?: number;
 }
 
+export type KiroQuotaStatus = 'available' | 'exhausted' | 'unknown' | 'unavailable' | 'error';
+
+/** Reliable fields returned by Kiro getUsageLimits plus account health from the proxy. */
+export interface KiroQuotaState {
+  status: 'idle' | 'loading' | 'success' | 'error';
+  quotaStatus: KiroQuotaStatus;
+  source: string;
+  resourceType: string | null;
+  currentUsage: number | null;
+  usageLimit: number | null;
+  unit: string | null;
+  currency: string | null;
+  resetAtMs: number | null;
+  refreshedAtMs: number | null;
+  lastAttemptAtMs: number | null;
+  nextRetryAtMs: number | null;
+  subscriptionTitle: string | null;
+  subscriptionType: string | null;
+  subscriptionStatus: string | null;
+  overageStatus: string | null;
+  accountAvailable: boolean | null;
+  availabilityReason: string | null;
+  refreshError: string | null;
+  error?: string;
+  errorStatus?: number;
+}
+
 // Kimi API payload types
 export interface KimiUsageDetail {
   used?: number | string;

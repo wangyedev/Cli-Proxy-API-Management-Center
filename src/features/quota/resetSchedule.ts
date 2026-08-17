@@ -61,6 +61,7 @@ interface ResetCreditLike {
 
 /** Row id used by the xAI weekly limit, which has no id of its own. */
 export const XAI_WEEKLY_ROW_ID = 'xai:weekly';
+export const KIRO_AGENTIC_ROW_ID = 'kiro:agentic-request';
 
 const isUsableMs = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -127,6 +128,13 @@ export function collectQuotaRowInstants(
 
   if (provider === 'kimi') {
     return collectRows((quota as { rows?: WindowLike[] }).rows ?? [], 'row');
+  }
+
+  if (provider === 'kiro') {
+    const resetAtMs = (quota as { resetAtMs?: number | null }).resetAtMs;
+    return isUsableMs(resetAtMs)
+      ? [{ rowId: KIRO_AGENTIC_ROW_ID, atMs: resetAtMs, kind: 'window' }]
+      : [];
   }
 
   return [];
