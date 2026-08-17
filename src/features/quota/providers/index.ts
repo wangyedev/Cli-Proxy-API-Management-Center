@@ -35,6 +35,7 @@ export interface QuotaAdapter {
   type: QuotaProviderType;
   i18nPrefix: string;
   filterFn: (file: AuthFileItem) => boolean;
+  readCachedQuota?: (file: AuthFileItem) => unknown | null;
   fetchQuota: (file: AuthFileItem, t: TFunction) => Promise<unknown>;
   resetQuota?: (file: AuthFileItem, t: TFunction) => Promise<unknown>;
   canResetQuota?: (quota: QuotaCardState) => boolean;
@@ -69,3 +70,25 @@ export const getQuotaSetter = (adapter: QuotaAdapter): QuotaMapUpdater =>
 /** 取 adapter 对应的额度缓存快照（getState 直读，不建立订阅）。 */
 export const getQuotaMap = (adapter: QuotaAdapter): Record<string, QuotaCardState> =>
   adapter.storeSelector(useQuotaStore.getState() as unknown as QuotaStore);
+
+/** Restore provider-owned quota snapshots returned by the auth-files API after a page reload. */
+export const hydrateCachedQuota = (files: AuthFileItem[]): void => {
+  Object.values(QUOTA_ADAPTERS).forEach((adapter) => {
+    if (!adapter.readCachedQuota) return;
+    const candidates = files.filter(adapter.filterFn);
+    if (candidates.length === 0) return;
+
+    const setQuota = getQuotaSetter(adapter);
+    setQuota((prev) => {
+      let next = prev;
+      candidates.forEach((file) => {
+        if (prev[file.name] !== undefined) return;
+        const cached = adapter.readCachedQuota?.(file);
+        if (cached == null) return;
+        if (next === prev) next = { ...prev };
+        next[file.name] = adapter.buildSuccessState(cached);
+      });
+      return next;
+    });
+  });
+};

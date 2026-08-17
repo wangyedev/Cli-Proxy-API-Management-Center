@@ -107,6 +107,7 @@ export const KIRO_CONFIG: QuotaProviderData<KiroQuotaState, KiroQuotaData> = {
   type: 'kiro',
   i18nPrefix: 'kiro_quota',
   filterFn: (file) => isKiroFile(file) && !isDisabledAuthFile(file),
+  readCachedQuota: (file) => parseKiroQuotaData(file['kiro_quota']),
   fetchQuota: fetchKiroQuota,
   storeSelector: (state) => state.kiroQuota,
   storeSetter: 'setKiroQuota',

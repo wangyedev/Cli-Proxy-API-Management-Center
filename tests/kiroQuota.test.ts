@@ -1,10 +1,13 @@
-import { beforeAll, describe, expect, test } from 'bun:test';
+import { beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import i18n from '@/i18n';
 import { KiroQuotaBody } from '@/features/quota/providers/kiro/KiroQuotaBody';
 import { parseKiroQuotaData } from '@/features/quota/providers/kiro/data';
+import { hydrateCachedQuota } from '@/features/quota/providers';
 import { QUOTA_CLASS_KEYS, bindQuotaClasses } from '@/features/quota/types';
+import { normalizeAuthFilesResponse } from '@/services/api/authFiles';
+import { useQuotaStore } from '@/stores';
 import type { KiroQuotaState } from '@/types';
 
 const classes = bindQuotaClasses(
@@ -14,6 +17,10 @@ const classes = bindQuotaClasses(
 
 beforeAll(async () => {
   await i18n.changeLanguage('en');
+});
+
+beforeEach(() => {
+  useQuotaStore.getState().clearQuotaCache();
 });
 
 describe('parseKiroQuotaData', () => {
@@ -49,6 +56,74 @@ describe('parseKiroQuotaData', () => {
     expect(parsed?.currentUsage).toBeNull();
     expect(parsed?.usageLimit).toBeNull();
     expect(parsed?.quotaStatus).toBe('unknown');
+  });
+});
+
+describe('hydrateCachedQuota', () => {
+  test('restores persisted Kiro quota after the in-memory store is recreated', () => {
+    const files = normalizeAuthFilesResponse({
+      files: [
+        {
+          name: 'kiro.json',
+          type: 'kiro',
+          kiro_quota: {
+            status: 'available',
+            source: 'getUsageLimits',
+            current_usage: 42,
+            usage_limit: 100,
+            refreshed_at: '2026-08-17T02:00:00Z',
+            account_available: true,
+          },
+        },
+      ],
+    }).files;
+    hydrateCachedQuota(files);
+
+    const restored = useQuotaStore.getState().kiroQuota['kiro.json'];
+    expect(restored?.status).toBe('success');
+    expect(restored?.currentUsage).toBe(42);
+    expect(restored?.usageLimit).toBe(100);
+    expect(restored?.refreshedAtMs).toBe(Date.parse('2026-08-17T02:00:00Z'));
+  });
+
+  test('does not replace a quota state already loaded in the current session', () => {
+    const liveState: KiroQuotaState = {
+      status: 'success',
+      quotaStatus: 'available',
+      source: 'getUsageLimits',
+      resourceType: 'AGENTIC_REQUEST',
+      currentUsage: 75,
+      usageLimit: 100,
+      unit: 'requests',
+      currency: null,
+      resetAtMs: null,
+      refreshedAtMs: Date.parse('2026-08-17T03:00:00Z'),
+      lastAttemptAtMs: null,
+      nextRetryAtMs: null,
+      subscriptionTitle: null,
+      subscriptionType: null,
+      subscriptionStatus: null,
+      overageStatus: null,
+      accountAvailable: true,
+      availabilityReason: null,
+      refreshError: null,
+    };
+    useQuotaStore.getState().setKiroQuota({ 'kiro.json': liveState });
+
+    hydrateCachedQuota([
+      {
+        name: 'kiro.json',
+        type: 'kiro',
+        kiro_quota: {
+          status: 'available',
+          current_usage: 42,
+          usage_limit: 100,
+          refreshed_at: '2026-08-17T02:00:00Z',
+        },
+      },
+    ]);
+
+    expect(useQuotaStore.getState().kiroQuota['kiro.json']).toBe(liveState);
   });
 });
 
